@@ -6,6 +6,8 @@ apt-get update && \
     chmod +x /usr/local/bin/xray && \
     rm -rf /var/lib/apt/lists/* /tmp/xray.zip
 
+#/usr/local/bin/xray x25519
+
 mkdir -p /etc/xray/ && cat << 'EOF' > /etc/xray/config.json
 
 {
