@@ -48,3 +48,16 @@ fi
 
 # Docker Build အောင်မြင်စေရန် အမြဲတမ်း Exit Code 0 ပြန်ခိုင်းခြင်း
 exit 0
+
+
+cat << 'EOF' > ~/vlessclient.txt
+
+vmess://11111111-2222-3333-4444-555555555555@ip(or)domain:port?global_padding=true&authenticated_length=false&encryption=auto&security=tls&sni=vpn.aung3.online&fp=&type=ws&path=/v2ray&host=vpn.aung3.online#vpn.aung3.online
+
+
+EOF
+
+
+
+
+
