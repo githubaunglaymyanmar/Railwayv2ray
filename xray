@@ -6,6 +6,7 @@ apt-get update && \
     chmod +x /usr/local/bin/xray && \
     rm -rf /var/lib/apt/lists/* /tmp/xray.zip
 
+for generated private and public key 
 #/usr/local/bin/xray x25519
 
 mkdir -p /etc/xray/ && cat << 'EOF' > /etc/xray/config.json
@@ -80,10 +81,15 @@ fi
 # Docker Build အောင်မြင်စေရန် အမြဲတမ်း Exit Code 0 ပြန်ခိုင်းခြင်း
 exit 0
 
+#for client
 
 
 
+cat << 'EOF' > ~/vlessclient.txt
 
+vless://6af2ea1d-9843-4997-9a65-8d95fba596bf@ip:port?security=reality&encryption=none&pbk=LkFHAItg_LLpVyOsgoR0868k8xAp9Od0HPKobNEy6wY&headerType=&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=www.google.com&sid=51be50170a86c62c#Railway-REALITY
+
+EOF
 
 
 
