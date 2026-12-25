@@ -39,7 +39,7 @@ mkdir -p /etc/xray/ && cat << 'EOF' > /etc/xray/config.json
           "serverNames": [
             "www.google.com"
           ],
-          "privateKey": "8EoCOARbsSSkAKCaqq6FPvPhwBF6uCX6bh1b9Fmjs0U",
+          "privateKey": "gI6PmC27NAVnNUxJegRz7CQU2whS8M0BEi0eH-C3NEc",
           "shortIds": [
             "51be50170a86c62c"
           ]
