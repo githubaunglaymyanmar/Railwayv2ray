@@ -7,7 +7,7 @@ apt-get update && \
     rm -rf /var/lib/apt/lists/* /tmp/xray.zip
 
 for generated private and public key 
-#/usr/local/bin/xray x25519
+/usr/local/bin/xray x25519
 
 mkdir -p /etc/xray/ && cat << 'EOF' > /etc/xray/config.json
 
@@ -39,7 +39,7 @@ mkdir -p /etc/xray/ && cat << 'EOF' > /etc/xray/config.json
           "serverNames": [
             "www.google.com"
           ],
-          "privateKey": "gI6PmC27NAVnNUxJegRz7CQU2whS8M0BEi0eH-C3NEc",
+          "privateKey": "8MMO-GJiZCRWEy2VNz7lTaX4rGv9vvBHxNqK9xtkdm0",
           "shortIds": [
             "51be50170a86c62c"
           ]
