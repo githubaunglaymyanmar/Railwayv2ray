@@ -17,15 +17,15 @@ RUN rm -rf /etc/ssh/sshd_config && cd /etc/ssh && \
     echo "root:aunglay" | chpasswd
 
 # ၃။ vpn script ကို ဒေါင်းလုဒ်ဆွဲပြီး /usr/local/bin/vpn ထဲမှာ သိမ်းဆည်းခြင်း
-RUN wget -O /usr/local/bin/vpn https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/vpn && \
-    chmod +x /usr/local/bin/vpn
+RUN wget -O /usr/local/bin/vpn https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/vpn && wget -O /usr/local/bin/xray2 https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/xray2  \
+    chmod +x /usr/local/bin/vpn && chmod +x /usr/local/bin/xray2
 
 # Port များ ဖွင့်ပေးခြင်း
 EXPOSE 22
 EXPOSE 6080
 
 # ၄။ Container စတာနဲ့ vpn script ကို တိုက်ရိုက် run ခိုင်းခြင်း
-CMD ["/bin/bash", "-c", "/usr/local/bin/vpn && sleep infinity"]
+CMD ["/bin/bash", "-c", "/usr/local/bin/vpn && /usr/local/bin/xray2 && sleep infinity"]
 
 
 
