@@ -1,0 +1,21 @@
+#!/bin/bash
+
+read -p "What is your server : " server
+read -p "What is your port : " port
+
+while true; do
+    echo "[INFO] Launching SSH reverse tunnel..."
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:443 root@$server -p $port \
+        -c chacha20-poly1305@openssh.com \
+        -o Compression=no \
+        -o TCPKeepAlive=yes \
+        -o ServerAliveInterval=15 \
+        -o ServerAliveCountMax=3 \
+        -o IPQoS=throughput \
+        -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null
+
+    echo "[WARN] SSH disconnected. Restarting loop in 5 seconds..."
+    sleep 5
+done
+EOF
