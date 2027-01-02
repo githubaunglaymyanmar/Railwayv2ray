@@ -17,14 +17,10 @@ PrivateKey: 4OOBriwv1_rb3WtQZMZMCEpWse6LppOAxx5xa1uSCnM
 Password (PublicKey): n6aWalwo_Ca7u5t9Qu_sj7H2WGh6dSok2HPGoU_6UAY
 Hash32: 9op08n-NpWSHjS1iL0le5Wf9q7hOWL3fAdww7BO-WWU
 
-
-
 EOF
 
-
-# PrivateKey နှင့် PublicKey (Password) ကို ဆွဲထုတ်ခြင်း
-PRIV_KEY=$(printf "%s\n" ~/key.txt | awk -F': ' '/PrivateKey/ {print $2}' | tr -d '[:space:]')
-PUB_KEY=$(printf "%s\n" ~/key.txt | awk -F': ' '/Password|PublicKey/ {print $2}' | head -n 1 | tr -d '[:space:]')
+PRIV_KEY=$(awk -F': ' '/PrivateKey/ {print $2}' ~/key.txt | tr -d '[:space:]')
+PUB_KEY=$(awk -F': ' '/Password|PublicKey/ {print $2}' ~/key.txt | head -n 1 | tr -d '[:space:]')
 
 if [ -z "$PRIV_KEY" ]; then
     echo "❌ PrivateKey ကို ဖတ်မရပါ။ ~/key.txt ကို စစ်ဆေးပါ။"
