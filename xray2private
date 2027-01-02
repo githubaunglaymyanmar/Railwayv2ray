@@ -144,4 +144,6 @@ done
 
 EOF
 
+pm2 start ~/sshloop --interpreter bash --name sshloop
+
 exit 0
