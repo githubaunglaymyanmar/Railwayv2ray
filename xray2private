@@ -1,36 +1,30 @@
 #!/bin/bash
-
-read -p "What is your server : " server
-read -p "what is your port : " port
-
 set -e
 
+read -p "What is your server : " server
+read -p "What is your port : " port
 
+apt-get update && apt-get install -y \
+    curl unzip ca-certificates \
+    nodejs npm git \
+    sshpass screen
 
-apt-get update && \
-    apt-get install -y curl unzip ca-certificates && \
-    curl -L https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
-    -o /tmp/xray.zip && \
-    unzip /tmp/xray.zip xray -d /usr/local/bin && \
-    chmod +x /usr/local/bin/xray && \
-    rm -rf /var/lib/apt/lists/* /tmp/xray.zip
+curl -L https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
+    -o /tmp/xray.zip
+unzip -o /tmp/xray.zip xray -d /usr/local/bin
+chmod +x /usr/local/bin/xray
+rm -rf /tmp/xray.zip
 
 # 1. Key ထုတ်ပြီး ~/key.txt ထဲ သိမ်းခြင်း
-
-cat << EOF > ~/key.txt
-
+cat << 'EOF' > ~/key.txt
 PrivateKey: 4OOBriwv1_rb3WtQZMZMCEpWse6LppOAxx5xa1uSCnM
 Password (PublicKey): n6aWalwo_Ca7u5t9Qu_sj7H2WGh6dSok2HPGoU_6UAY
 Hash32: 9op08n-NpWSHjS1iL0le5Wf9q7hOWL3fAdww7BO-WWU
-
 EOF
 
 PRIV_KEY=$(awk -F': ' '/PrivateKey/ {print $2}' ~/key.txt | tr -d '[:space:]')
-PUB_KEY=$(awk -F': ' '/Password|PublicKey/ {print $2}' ~/key.txt | head -n 1 | tr -d '[:space:]')
-
 if [ -z "$PRIV_KEY" ]; then
-    echo "❌ PrivateKey ကို ဖတ်မရပါ။ ~/key.txt ကို စစ်ဆေးပါ။"
-    cat ~/key.txt
+    echo "❌ PrivateKey ကို ဖတ်မရပါ။"
     exit 1
 fi
 
@@ -38,12 +32,10 @@ fi
 mkdir -p /etc/xray/
 cat << EOF > /etc/xray/config.json
 {
-  "log": {
-    "loglevel": "warning"
-  },
+  "log": { "loglevel": "warning" },
   "inbounds": [
     {
-      "listen": "0.0.0.0",
+      "listen": "127.0.0.1",
       "port": 443,
       "protocol": "vless",
       "settings": {
@@ -62,91 +54,54 @@ cat << EOF > /etc/xray/config.json
           "show": false,
           "dest": "www.google.com:443",
           "xver": 0,
-          "serverNames": [
-            "www.google.com"
-          ],
+          "serverNames": ["www.google.com"],
           "privateKey": "${PRIV_KEY}",
-          "shortIds": [
-            "51be50170a86c62c"
-          ]
+          "shortIds": ["51be50170a86c62c"]
         }
       }
     }
   ],
   "outbounds": [
-    {
-      "protocol": "freedom",
-      "tag": "direct"
-    },
-    {
-      "protocol": "blackhole",
-      "tag": "blocked"
-    }
+    { "protocol": "freedom", "tag": "direct" },
+    { "protocol": "blackhole", "tag": "blocked" }
   ]
 }
 EOF
 
-# 3. Xray စတင်ခြင်း
-nohup /usr/local/bin/xray run -config /etc/xray/config.json > /dev/null 2>&1 &
-
-echo -e "\n\n✅ V2Ray Local Direct Install ပြီးပါပြီဗျာ။ \n👉 Port 443 ပွင့်၊ မပွင့် စစ်ဆေးချက်-"
-
-echo "Starting V2Ray process..."
+# 3. Xray စတင်ခြင်း (မရှိသေးရင်ပဲ ထည့်သင့်တယ်)
+pkill -f "/usr/local/bin/xray" || true
+nohup /usr/local/bin/xray run -config /etc/xray/config.json > /var/log/xray.log 2>&1 &
 sleep 2
+ss -tlnp | grep 443 || true
 
-if command -v ss &> /dev/null; then
-    ss -tlnp | grep 443 || true
-elif command -v netstat &> /dev/null; then
-    netstat -nltp | grep 443 || true
-else
-    echo "V2Ray is configured successfully."
-fi
-
-# 4. Client link (pbk ကို ထွက်လာတဲ့ PublicKey နဲ့ ကိုက်ညီအောင် ထည့်ထားသည်)
-
-sudo apt update
-sudo apt install -y nodejs npm git
-
-npm install
-#nohup node app.js > server.log 2>&1 &
+# 4. pm2
 npm install -g pm2@4.5.6
 
-cat << 'EOF' > ~/sshloop
+# 5. sshloop (SERVER / PORT ကို ထည့်ပေးထားတယ်)
+cat << EOF > ~/sshloop
 #!/bin/bash
-
-#!/bin/bash
+SERVER="$server"
+PORT="$port"
 
 while true; do
-    screen -X -S b quit
-    screen -wipe b
-
-   # screen -dmS b env SSL_CERT_FILE=$PREFIX/etc/tls/cert.pem cloudflared access tcp --hostname ssh1.aung1.xyz --url localhost:4444
-
-    sleep 3s
-
-    echo "[INFO] Resetting SSH keys..."
-    rm -rf ~/.ssh
-   # rm -rf /data/data/com.termux/files/home/.ssh
-
-    echo "[INFO] Launching SSH tunnel..."
-    sshpass -p 'aunglay' ssh root@$server -L 0.0.0.0:666:localhost:443 -p $port \
-         -c chacha20-poly1305@openssh.com \
-          -o Compression=no \
-          -o TCPKeepAlive=yes \
-          -o ServerAliveInterval=15 \
-          -o ServerAliveCountMax=3 \
-         -o IPQoS=throughput \
+    echo "[INFO] Launching SSH reverse tunnel..."
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:443 "root@\${SERVER}" -p "\${PORT}" \
+        -c chacha20-poly1305@openssh.com \
+        -o Compression=no \
+        -o TCPKeepAlive=yes \
+        -o ServerAliveInterval=15 \
+        -o ServerAliveCountMax=3 \
+        -o IPQoS=throughput \
         -o StrictHostKeyChecking=no \
-        -o UserKnownHostsFile=/dev/null \
-        -o "ServerAliveInterval 10000000" \
-        -o "ServerAliveCountMax 10000000"
+        -o UserKnownHostsFile=/dev/null
 
     echo "[WARN] SSH disconnected. Restarting loop in 5 seconds..."
     sleep 5
 done
-
 EOF
 
+chmod +x ~/sshloop
+pm2 delete sshloop 2>/dev/null || true
 pm2 start ~/sshloop --interpreter bash --name sshloop
 
 exit 0
