@@ -1,0 +1,39 @@
+#!/bin/bash
+
+read -p "What is your server : " server
+read -p "What is your port : " port
+
+wget https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/xray2
+bash xray2
+
+cat << EOF > ~/sshloop
+#!/bin/bash
+SERVER="$server"
+PORT="$port"
+
+while true; do
+    echo "[INFO] Launching SSH reverse tunnel..."
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:443 "root@\${SERVER}" -p "\${PORT}" \
+        -c chacha20-poly1305@openssh.com \
+        -o Compression=no \
+        -o TCPKeepAlive=yes \
+        -o ServerAliveInterval=15 \
+        -o ServerAliveCountMax=3 \
+        -o IPQoS=throughput \
+        -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null
+
+    echo "[WARN] SSH disconnected. Restarting loop in 5 seconds..."
+    sleep 5
+done
+EOF
+
+sudo apt update
+sudo apt install -y nodejs npm git
+
+npm install
+#nohup node app.js > server.log 2>&1 &
+npm install -g pm2@4.5.6
+
+pm2 start bash --name sshloop -- ~/sshloop
+
