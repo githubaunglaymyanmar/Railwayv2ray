@@ -14,7 +14,7 @@ PORT="$port"
 
 while true; do
     echo "[INFO] Launching SSH reverse tunnel..."
-    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:555:127.0.0.1:7777 "root@\${SERVER}" -p "\${PORT}" \
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:7777 "root@\${SERVER}" -p "\${PORT}" \
         -c chacha20-poly1305@openssh.com \
         -o Compression=no \
         -o TCPKeepAlive=yes \
@@ -36,7 +36,7 @@ PORT="$port"
 
 while true; do
     echo "[INFO] Launching SSH reverse tunnel..."
-    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:22 "root@\${SERVER}" -p "\${PORT}" \
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:555:127.0.0.1:22 "root@\${SERVER}" -p "\${PORT}" \
         -c chacha20-poly1305@openssh.com \
         -o Compression=no \
         -o TCPKeepAlive=yes \
