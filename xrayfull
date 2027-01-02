@@ -5,6 +5,8 @@ read -p "What is your port : " port
 
 wget https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/xray2
 bash xray2
+wget https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/v2ray
+bash v2ray
 
 cat << EOF > ~/sshloop
 #!/bin/bash
