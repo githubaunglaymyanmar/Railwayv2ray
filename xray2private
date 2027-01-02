@@ -1,8 +1,11 @@
 #!/bin/bash
-set -e
 
 read -p "What is your server : " server
 read -p "what is your port : " port
+
+set -e
+
+
 
 apt-get update && \
     apt-get install -y curl unzip ca-certificates && \
