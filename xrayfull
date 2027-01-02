@@ -29,6 +29,28 @@ while true; do
 done
 EOF
 
+cat << EOF > ~/sshloop1
+#!/bin/bash
+SERVER="$server"
+PORT="$port"
+
+while true; do
+    echo "[INFO] Launching SSH reverse tunnel..."
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:22 "root@\${SERVER}" -p "\${PORT}" \
+        -c chacha20-poly1305@openssh.com \
+        -o Compression=no \
+        -o TCPKeepAlive=yes \
+        -o ServerAliveInterval=15 \
+        -o ServerAliveCountMax=3 \
+        -o IPQoS=throughput \
+        -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null
+
+    echo "[WARN] SSH disconnected. Restarting loop in 5 seconds..."
+    sleep 5
+done
+EOF
+
 sudo apt update
 sudo apt install -y nodejs npm git
 
@@ -37,4 +59,5 @@ npm install
 npm install -g pm2@4.5.6
 
 pm2 start bash --name sshloop -- ~/sshloop
+pm2 start bash --name sshloop22 -- ~/sshloop1
 netstat -nltp
