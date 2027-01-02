@@ -5,8 +5,7 @@ read -p "What is your port : " port
 
 wget https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/xray2
 bash xray2
-wget https://github.com/githubaunglaymyanmar/Railwayv2ray/raw/refs/heads/main/v2ray
-bash v2ray
+
 
 cat << EOF > ~/sshloop
 #!/bin/bash
@@ -15,7 +14,7 @@ PORT="$port"
 
 while true; do
     echo "[INFO] Launching SSH reverse tunnel..."
-    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:443 "root@\${SERVER}" -p "\${PORT}" \
+    sshpass -p 'aunglay' ssh -N -R 0.0.0.0:666:127.0.0.1:22 "root@\${SERVER}" -p "\${PORT}" \
         -c chacha20-poly1305@openssh.com \
         -o Compression=no \
         -o TCPKeepAlive=yes \
